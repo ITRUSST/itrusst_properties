@@ -14,11 +14,11 @@
   };
   const TISSUES = ["skull", "brain", "water"];
   const OV_TISSUES = ["water", "brain", "skull"]; // overview table columns, in the chart order
-  const FACETS = ["status", "bound", "species", "division", "preparation", "condition"];
+  const FACETS = ["status", "site", "bound", "species", "division", "preparation", "condition"];
   // optional table columns; Tissue and Value are always shown
   const COLUMNS = [["id", "Row ID"], ["links", "Links (suggest fix, comments)"], ["reported", "Reported value"], ["notes", "Notes"],
     ["test_freq_mhz", "Test frequency"], ["exponent_b", "Exponent b"], ["db_cm_1mhz", "Value @1 MHz"],
-    ["species", "Species"], ["preparation", "Preparation"], ["condition", "Condition"], ["status", "Status"], ["bound", "Bound"], ["ref", "Reference"]];
+    ["species", "Species"], ["preparation", "Preparation"], ["condition", "Condition"], ["status", "Status"], ["site", "Site"], ["reason", "Exclusion reason"], ["bound", "Bound"], ["ref", "Reference"]];
   const COL_DEFAULT_HIDDEN = ["id", "status"];
   const OFF_DEFAULT = { status: ["excluded"] }; // facet values unticked on first load
   const sameSet = (a, b) => a.size === b.length && b.every((x) => a.has(x));
@@ -115,7 +115,7 @@
     });
     BOUNDS.forEach((b) => (b.value = conv(FREQ_PROPS.includes(b.property) && FREQ !== 0.5 ? String(+b._c * fscale(SIM_Y[b.tissue] ?? 1)) : b._c, b.property, b._c)));
   }
-  const xpTitle = (r) => `extrapolated: measured at ${r.test_freq_mhz} MHz, scaled to ${FREQ} MHz with b = ${r.exponent_b || "of its components"}`;
+  const xpTitle = (r) => `measured only at ${r.test_freq_mhz} MHz; scaled to ${FREQ} MHz with power-law exponent b = ${r.exponent_b || "of its components"}`;
   // unit picker of one property (overview table); attenuation and absorption also pick the frequency
   const unitPick = (p) => `<select class="unit-pick" data-unit="${p}" aria-label="Unit of ${PROPS[p].name.toLowerCase()}">${Object.keys(UNITS[p]).map((u) =>
     `<option ${u === UNIT[p] ? "selected" : ""}>${esc(u)}</option>`).join("")}</select>${FREQ_PROPS.includes(p) ? ` @ <select class="unit-pick" data-freq="${p}" aria-label="Frequency of ${PROPS[p].name.toLowerCase()} (MHz)">${FREQS.map((f) =>
@@ -261,47 +261,57 @@
     if (x !== 0 && Math.abs(x) < 1) return String(+x.toPrecision(3)); // small values: 3 significant figures
     return x.toLocaleString("en-US", { maximumFractionDigits: 3 });
   }
-  const valStr = (r) => r.value === "" ? "—" : fmt(r.value) + (r.value_max ? "–" + fmt(r.value_max) : "");
+  const mid = (r) => (r.value_max ? (+r.value + +r.value_max) / 2 : +r.value); // a range-only source enters at its midpoint
+  const valStr = (r) => r.value === "" ? "—" : fmt(mid(r));
 
   function rangeStats(rows) {
     const inc = rows.filter((r) => r.status !== "excluded" && r.value !== "");
     if (!inc.length) return null;
-    const lo = Math.min(...inc.map((r) => +r.value));
-    const hi = Math.max(...inc.map((r) => +(r.value_max || r.value)));
+    // a range-only value enters at its midpoint, as for the bounds
     const mids = inc.map((r) => (+r.value + +(r.value_max || r.value)) / 2).sort((a, b) => a - b);
+    const lo = mids[0], hi = mids[mids.length - 1];
     const m = mids.length % 2 ? mids[(mids.length - 1) / 2] : (mids[mids.length / 2 - 1] + mids[mids.length / 2]) / 2;
     return { n: inc.length, lo, hi, m };
   }
   function stats(rows) {
     const st = rangeStats(rows);
     if (!st) return `<span class="stats">all values excluded</span>`;
-    return `<span class="stats">n = <b>${st.n}</b> non-excluded · range <b>${fmt(st.lo)}–${fmt(st.hi)}</b> · median <b>${fmt(st.m)}</b></span>`;
+    return `<span class="stats">n = <b>${st.n}</b> non-excluded · range <b>${fmt(st.lo)}–${fmt(st.hi)}</b> (ranges at their midpoint) · median <b>${fmt(st.m)}</b></span>`;
   }
 
   function strip(rows) {
     const pts = rows.filter((r) => r.value !== "");
     if (!pts.length) return "";
-    const W = Math.max(280, ($("#results").clientWidth || 1000) - 2), H = 84, L = 16, R = 16, Y = 42;
-    let lo = Math.min(...pts.map((r) => +r.value)), hi = Math.max(...pts.map((r) => +(r.value_max || r.value)));
+    const W = Math.max(280, ($("#results").clientWidth || 1000) - 2), L = 16, R = 16; let H = 84, Y = 42;
+    let lo = Math.min(...pts.map(mid)), hi = Math.max(...pts.map(mid));
     if (lo === hi) { lo -= Math.abs(lo) * 0.05 || 1; hi += Math.abs(hi) * 0.05 || 1; }
     const pad = (hi - lo) * 0.04; lo -= pad; hi += pad;
     const x = (v) => L + ((v - lo) / (hi - lo)) * (W - L - R);
     const ticks = niceTicks(lo, hi, 6);
     const jit = {}; // stack identical values
+    const bd = BMAP[`${rows[0].tissue}|${rows[0].property}`] || {};
+    const bkeys = ["low", "high", ...(CMP.bench ? ["reference"] : []), "uniform"].filter((k) => bd[k] && +bd[k].value >= lo && +bd[k].value <= hi);
+    // bound labels: stack a label one line up when it would overlap another
+    const lvl = {}, placed = [];
+    bkeys.forEach((k) => {
+      const w = (BLABEL[k] + " " + fmt(bd[k].value)).length * 7 + 6, cx = x(+bd[k].value);
+      const a = k === "low" ? cx : k === "high" ? cx - w : cx - w / 2, b = a + w;
+      let l = 0; while (placed.some((p) => p.l === l && a < p.b && b > p.a)) l++;
+      placed.push({ a, b, l }); lvl[k] = l;
+    });
+    const extra = 13 * Math.max(0, ...Object.values(lvl)); Y += extra; H += extra;
     const st = rangeStats(rows);
     const band = st ? `<rect class="band" x="${x(st.lo)}" y="${Y - 14}" width="${Math.max(2, x(st.hi) - x(st.lo))}" height="28" rx="3"/>
       <line class="median" x1="${x(st.m)}" x2="${x(st.m)}" y1="${Y - 14}" y2="${Y + 14}"><title>median ${fmt(st.m)}</title></line>` : "";
-    const bd = BMAP[`${rows[0].tissue}|${rows[0].property}`] || {};
-    const blines = ["low", "high", ...(CMP.bench ? ["reference"] : []), "uniform"].filter((k) => bd[k] && +bd[k].value >= lo && +bd[k].value <= hi).map((k) =>
-      `<g class="bline b-${k}"><line x1="${x(+bd[k].value)}" x2="${x(+bd[k].value)}" y1="${Y - 22}" y2="${Y + 18}"/><text x="${x(+bd[k].value)}" y="${Y - 24}" text-anchor="${k === "low" ? "start" : k === "high" ? "end" : "middle"}" dx="${k === "low" ? 3 : k === "high" ? -3 : 0}">${BLABEL[k]} ${fmt(bd[k].value)}</text><title>${k === "reference" ? "reference benchmark" : k + " bound"} ${fmt(bd[k].value)} (v${BV})${bd[k].notes ? " — " + esc(bd[k].notes) : ""}</title></g>`).join("");
+    const blines = bkeys.map((k) =>
+      `<g class="bline b-${k}"><line x1="${x(+bd[k].value)}" x2="${x(+bd[k].value)}" y1="${Y - 22 - 13 * lvl[k]}" y2="${Y + 18}"/><text x="${x(+bd[k].value)}" y="${Y - 24 - 13 * lvl[k]}" text-anchor="${k === "low" ? "start" : k === "high" ? "end" : "middle"}" dx="${k === "low" ? 3 : k === "high" ? -3 : 0}">${BLABEL[k]} ${fmt(bd[k].value)}</text><title>${k === "reference" ? "reference benchmark" : k + " bound"} ${fmt(bd[k].value)} (v${BV})${bd[k].notes ? " — " + esc(bd[k].notes) : ""}</title></g>`).join("");
     const marks = pts.map((r) => {
       const ex = r.status === "excluded" ? " excl" : r.status === "proposed" ? " proposed" : "";
       const on = S.hl && rowKeys(r).includes(S.hl) ? " on" : "";
-      const k = Math.round(x(+r.value)); const j = (jit[k] = (jit[k] || 0) + 1) - 1;
+      const k = Math.round(x(mid(r))); const j = (jit[k] = (jit[k] || 0) + 1) - 1;
       const yy = Y - 8 + (j % 3) * 8;
       const t = `<title>${esc(r.label)} — ${valStr(r)} (${esc(shortRef(r.ref))})${r.xp ? " — " + esc(xpTitle(r)) : ""}</title>`;
-      if (r.value_max) return `<line class="rng${ex}${on}" data-id="${r.id}" x1="${x(+r.value)}" x2="${x(+r.value_max)}" y1="${yy}" y2="${yy}">${t}</line>`;
-      return `<circle class="dot${ex}${on}${r.xp ? " xp" : ""}" data-id="${r.id}" cx="${x(+r.value)}" cy="${yy}" r="5">${t}</circle>`;
+      return `<circle class="dot${ex}${on}${r.xp ? " xp" : ""}" data-id="${r.id}" cx="${x(mid(r))}" cy="${yy}" r="5">${t}</circle>`;
     }).join("");
     return `<svg class="strip" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Distribution of values; shaded band spans non-excluded values, line marks the median">
       ${band}
@@ -325,7 +335,7 @@
       ["division", "Tissue"], ["value", "Value", "num"], ["reported", "Reported"],
       ...(att || rows.some((r) => r.test_freq_mhz) ? [["test_freq_mhz", "f (MHz)", "num"]] : []),
       ...(att ? [["exponent_b", "b", "num"], ["db_cm_1mhz", `${UNIT[prop]} @1 MHz`, "num"]] : []),
-      ["species", "Species"], ["preparation", "Preparation"], ["condition", "Condition"], ["status", "Status"], ["bound", "Bound"], ["ref", "Reference"],
+      ["species", "Species"], ["preparation", "Preparation"], ["condition", "Condition"], ["status", "Status"], ["site", "Site"], ["reason", "Exclusion reason"], ["bound", "Bound"], ["ref", "Reference"],
     ].filter(([k]) => !S.hide.has(k));
     const show = (k) => !S.hide.has(k);
     const key = `${rows[0].tissue}:${prop}`;
@@ -353,7 +363,7 @@
         }
         if (k === "value") return r.xp ? `<td class="num val xp" title="${esc(xpTitle(r))}">${valStr(r)}*</td>` : `<td class="num val">${valStr(r)}</td>`;
         if (k === "reported") return `<td class="reported">${esc(r.reported)}${r.notes && show("notes") ? noteBox(r) : ""}</td>`;
-        if (k === "species" || k === "preparation" || k === "condition") return `<td class="cat">${esc(r[k])}</td>`;
+        if (k === "species" || k === "preparation" || k === "condition" || k === "site" || k === "reason") return `<td class="cat">${esc(r[k])}</td>`;
         if (k === "bound") return `<td class="cat">${boundPill(r.bound)}</td>`;
         if (k === "status") return `<td class="cat st-${r.status}">${esc(r.status)}</td>`;
         if (k === "ref") {
@@ -438,6 +448,7 @@
     preparation: { label: "Preparation", field: "preparation" },
     condition: { label: "Condition", field: "condition" },
     status: { label: "Status", field: "status" },
+    site: { label: "Site", field: "site" },
   };
   // colour follows the value, assigned once from the full dataset (most frequent first)
   function facetColors(field) {
@@ -489,12 +500,12 @@
     // legend (inside the SVG so exports carry it)
     let lx = 8, ly = 16; const lrows = [];
     const litems = legend.map((g) => ({ g, w: 22 + g.label.length * 6.6 + 16 }))
-      .concat([{ dot: true, w: 22 + 15 * 6.6 }, ...(rows.some((r) => r.xp && props.includes(r.property)) ? [{ xp: true, w: 22 + 26 * 6.6 }] : []), { bnd: true, w: 22 + 16 * 6.6 }, ...(CMP.bench ? [{ ref: true, w: 22 + 19 * 6.6 }] : [])]);
+      .concat([{ dot: true, w: 22 + 15 * 6.6 }, ...(rows.some((r) => r.xp && props.includes(r.property)) ? [{ xp: true, w: 22 + 30 * 6.6 }] : []), { bnd: true, w: 22 + 16 * 6.6 }, ...(CMP.bench ? [{ ref: true, w: 22 + 19 * 6.6 }] : [])]);
     const lsvg = litems.map((it) => {
       if (lx + it.w > W0 - 8) { lx = 8; ly += 20; }
       const x = lx; lx += it.w;
       if (it.dot) return `<g><circle cx="${x + 6}" cy="${ly - 4}" r="3" fill="${marker}"/><text x="${x + 16}" y="${ly}" fill="${ink}" font-size="12">literature value</text></g>`;
-      if (it.xp) return `<g><circle cx="${x + 6}" cy="${ly - 4}" r="3" fill="${surface}" stroke="${marker}" stroke-width="1.2"/><text x="${x + 16}" y="${ly}" fill="${ink}" font-size="12">extrapolated in frequency</text></g>`;
+      if (it.xp) return `<g><circle cx="${x + 6}" cy="${ly - 4}" r="3" fill="${surface}" stroke="${marker}" stroke-width="1.2"/><text x="${x + 16}" y="${ly}" fill="${ink}" font-size="12">scaled from other frequencies</text></g>`;
       if (it.ref) return `<g><line x1="${x}" x2="${x + 12}" y1="${ly - 4}" y2="${ly - 4}" stroke="${bench}" stroke-width="3"/><text x="${x + 16}" y="${ly}" fill="${ink}" font-size="12">reference benchmark</text></g>`;
       if (it.bnd) return `<g><line x1="${x}" x2="${x + 12}" y1="${ly - 4}" y2="${ly - 4}" stroke="${marker}" stroke-width="2"/><text x="${x + 16}" y="${ly}" fill="${ink}" font-size="12">LOW / HIGH bound</text></g>`;
       const off = CMP.hidden.has(it.g.key);
@@ -512,7 +523,7 @@
       const ps = FREQ_PROPS.includes(p) && UNIT.attenuation === UNIT.absorption_coefficient ? FREQ_PROPS : [p];
       const scaleFor = (fs) => {
         const vals = [];
-        fs.forEach((f) => f.vis.forEach((g) => rows.filter((r) => ps.includes(r.property) && g.test(r)).forEach((r) => { vals.push(+r.value); if (r.value_max) vals.push(+r.value_max); })));
+        fs.forEach((f) => f.vis.forEach((g) => rows.filter((r) => ps.includes(r.property) && g.test(r)).forEach((r) => { vals.push(mid(r)); })));
         new Set(fs.flatMap((f) => f.vis.map((g) => g.tissue))).forEach((t) => ps.forEach((q) => ["low", "high", "reference"].forEach((k) => { const bd = BMAP[`${t}|${q}`]?.[k]; if (bd && t !== "water") vals.push(+bd.value); })));
         if (!vals.length) return null;
         let lo = Math.min(...vals), hi = Math.max(...vals);
@@ -554,8 +565,7 @@
             rs.forEach((r) => {
               const jx = bx + bw / 2 + (hash32(r.id) - 0.5) * bw * 0.6;
               const t = `<title>${esc(r.label)} — ${valStr(r)} (${esc(shortRef(r.ref))})${r.xp ? " — " + esc(xpTitle(r)) : ""} · click to open</title>`;
-              if (r.value_max) colSvg += `<g data-goto="${r.id}" tabindex="0" role="button" aria-label="Open ${r.id}" style="cursor:pointer"><line x1="${jx}" x2="${jx}" y1="${y(+r.value)}" y2="${y(+r.value_max)}" stroke="${marker}" stroke-width="1.5"/><circle cx="${jx}" cy="${y(+r.value)}" r="2.4" fill="${marker}"/><circle cx="${jx}" cy="${y(+r.value_max)}" r="2.4" fill="${marker}"/>${t}</g>`;
-              else colSvg += `<circle data-goto="${r.id}" tabindex="0" role="button" aria-label="Open ${r.id}" style="cursor:pointer" cx="${jx}" cy="${y(+r.value)}" r="3" fill="${r.status === "excluded" ? "none" : r.xp ? surface : marker}" stroke="${marker}" stroke-width="${r.status === "excluded" || r.xp ? 1.2 : 0}">${t}</circle>`;
+              colSvg += `<circle data-goto="${r.id}" tabindex="0" role="button" aria-label="Open ${r.id}" style="cursor:pointer" cx="${jx}" cy="${y(mid(r))}" r="3" fill="${r.status === "excluded" ? "none" : r.xp ? surface : marker}" stroke="${marker}" stroke-width="${r.status === "excluded" || r.xp ? 1.2 : 0}">${t}</circle>`;
             });
           } else {
             colSvg += `<ellipse cx="${bx + bw / 2}" cy="${y(st.m)}" rx="2.6" ry="5" fill="${marker}"><title>median ${fmt(st.m)}</title></ellipse>`;
@@ -792,7 +802,7 @@
     property: "property key", value: "value in the canonical unit (attenuation: dB/cm at 0.5 MHz)", value_max: "upper end if the source reports a range",
     unit: "canonical unit", reported: "value as printed in the source", test_freq_mhz: "test frequency or range (MHz)",
     exponent_b: "power-law exponent of attenuation", db_cm_1mhz: "attenuation at 1 MHz (dB/cm)", species: "species (;-separated)",
-    preparation: "source of the value: in vivo, ex vivo, model-derived, compilation or reference standard", condition: "tissue state at measurement for ex vivo rows: fresh, frozen, fixed, embalmed, dried, mixed or unspecified", status: "included / excluded / proposed", ref: "key of the primary source", via: "secondary source the value was taken from",
+    preparation: "source of the value: in vivo, ex vivo, model-derived, compilation or reference standard", condition: "tissue state at measurement for ex vivo rows: fresh, frozen, fixed, embalmed, dried, mixed or unspecified", status: "included / excluded / proposed", site: "tissue the sample came from: skull, other bone, brain, water, or unspecified (site not stated or pooled)", reason: "why an excluded row is not used for the bounds", ref: "key of the primary source", via: "secondary source the value was taken from",
     sources: "sources cited by a compilation (;-separated)", notes: "exclusion reason, caveats, conversions",
     bound: "LOW/HIGH bound this row defines in bound_version", bound_version: "version of the LOW/HIGH bounds", db_version: "database version",
     citation: "citation of the primary source", doi: "DOI of the primary source",

@@ -48,3 +48,52 @@ version,tissue,property,bound,value,id,notes
 0.1.0,water,specific_heat,uniform,4178,water-cp-001,
 0.1.0,water,perfusion,uniform,0,water-w-001,
 0.1.0,water,absorption_coefficient,uniform,0.00055,water-alpha-001,all attenuation absorbed in water; equals the attenuation water-att-002
+0.2.0,skull,sound_speed,low,2240,skull-c-002,
+0.2.0,skull,sound_speed,high,2903,skull-c-016,
+0.2.0,skull,sound_speed,reference,2550,,reference benchmark (Table 1)
+0.2.0,skull,density,low,1711,skull-rho-011,
+0.2.0,skull,density,high,1914,skull-rho-016,
+0.2.0,skull,density,reference,1775,,reference benchmark (Table 1)
+0.2.0,skull,attenuation,low,4.02,skull-att-003,
+0.2.0,skull,attenuation,high,11.7,skull-att-013,
+0.2.0,skull,attenuation,reference,6,,reference benchmark (Table 1)
+0.2.0,skull,thermal_conductivity,low,0.3,skull-k-012,midpoint of the reported range 0.26–0.34 (fresh femur); non-skull bone; no cranial measurement found
+0.2.0,skull,thermal_conductivity,high,0.435,skull-k-011,midpoint of the reported range 0.373–0.496 (rib); non-skull bone
+0.2.0,skull,thermal_conductivity,reference,0.375,,"reference (Table 1): median of the included human bone values; not a single measurement"
+0.2.0,skull,specific_heat,low,1330,skull-cp-006,"non-human, non-skull bone (cow cortical); tier 3 added because human bone holds one study"
+0.2.0,skull,specific_heat,high,2200,skull-cp-014,non-skull bone (fresh femur ends); no cranial measurement found
+0.2.0,skull,specific_heat,reference,1950,,"reference (Table 1): mean of compact and cancellous human femur (Biyikli et al., 1986)"
+0.2.0,skull,perfusion,low,0,skull-w-001,physical limit
+0.2.0,skull,perfusion,high,43,skull-w-006,"non-skull bone (whole skeleton; men ≤ 55 y); no cranial measurement found; marrow-rich trochanter values (skull-w-007, skull-w-008) excluded"
+0.2.0,skull,perfusion,reference,20,,"reference (Table 1): mean of cortical (0) and cancellous bone (Kubo et al., 2001, age ≤ 55 years)"
+0.2.0,brain,sound_speed,low,1532,brain-c-003,
+0.2.0,brain,sound_speed,high,1573,brain-c-009,
+0.2.0,brain,sound_speed,reference,1560,,reference benchmark (Table 1)
+0.2.0,brain,density,low,1040,brain-rho-001,
+0.2.0,brain,density,high,1050,brain-rho-007,
+0.2.0,brain,density,reference,1040,,reference benchmark (Table 1)
+0.2.0,brain,attenuation,low,0.154,brain-att-002,named exception: non-human (cow); pairs with the absorption values of the same study
+0.2.0,brain,attenuation,high,0.492,brain-att-014,
+0.2.0,brain,attenuation,reference,0.3,,reference benchmark (Table 1)
+0.2.0,brain,thermal_conductivity,low,0.502,brain-k-004,
+0.2.0,brain,thermal_conductivity,high,0.565,brain-k-006,
+0.2.0,brain,thermal_conductivity,reference,0.533,,"reference (Table 1): mean of white and grey matter (Cooper & Trezek, 1972)"
+0.2.0,brain,specific_heat,low,3598,brain-cp-010,
+0.2.0,brain,specific_heat,high,3682,brain-cp-011,
+0.2.0,brain,specific_heat,reference,3682,brain-cp-012,"reference (Table 1): mixed grey and white matter (Cooper & Trezek, 1972); equals the HIGH"
+0.2.0,brain,perfusion,low,187,brain-w-018,
+0.2.0,brain,perfusion,high,797,brain-w-026,
+0.2.0,brain,perfusion,reference,540,,"reference (Table 1): median of the included whole-brain values"
+0.2.0,skull,absorption_coefficient,low,1.05,skull-alpha-003,"named exception: White et al. (1978) fresh sample, listed separately from the formalin-stored samples"
+0.2.0,skull,absorption_coefficient,high,4.02,skull-alpha-004,attenuation LOW (skull-att-003) as upper limit of absorption
+0.2.0,skull,absorption_coefficient,reference,1.35,skull-alpha-001,"reference (Table 1): Pinton et al. (2012), human cortical skull bone; b = 1 assumed"
+0.2.0,brain,absorption_coefficient,low,0.045,brain-alpha-004,
+0.2.0,brain,absorption_coefficient,high,0.492,,absorption bounded by the attenuation (α = β): equals the brain attenuation at the same level; 0.492 = attenuation HIGH (brain-att-014); conservative limit; not a measurement
+0.2.0,brain,absorption_coefficient,reference,0.231,brain-alpha-007,reference benchmark (Table 1)
+0.2.0,water,sound_speed,uniform,1482,water-c-001,Table 1 uses 1482 (IT'IS v5.0: 1482.3)
+0.2.0,water,density,uniform,994,water-rho-001,Table 1 uses 994 (IT'IS v5.0: 994.04)
+0.2.0,water,attenuation,uniform,0.00055,water-att-002,
+0.2.0,water,thermal_conductivity,uniform,0.6,water-k-001,Table 1 uses 0.6 (IT'IS v5.0: 0.6045)
+0.2.0,water,specific_heat,uniform,4178,water-cp-001,
+0.2.0,water,perfusion,uniform,0,water-w-001,
+0.2.0,water,absorption_coefficient,uniform,0.00055,water-alpha-001,all attenuation absorbed in water; equals the attenuation water-att-002

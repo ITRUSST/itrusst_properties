@@ -120,6 +120,12 @@ for i, vals in enumerate(mrows, start=2):
         E("condition applies to ex vivo rows only; use 'n/a'")
     if r["status"] not in schema["status"]:
         E(f"status '{r['status']}' not in {schema['status']}")
+    if r.get("site", "") not in schema.get("site", [""]):
+        E(f"site '{r.get('site')}' not in {schema.get('site')}")
+    if r["status"] == "excluded" and r.get("reason", "") not in schema.get("reason", []):
+        E(f"excluded rows need a reason from {schema.get('reason')}")
+    if r["status"] != "excluded" and r.get("reason", ""):
+        E("reason applies to excluded rows only")
     if r["unit"] != p["unit"]:
         E(f"unit must be '{p['unit']}' for {r['property']} (convert, and keep the original in 'reported')")
 
@@ -232,7 +238,7 @@ else:
             rv = num(r["value_max"] or r["value"]) if b["bound"] == "high" else num(r["value"])
             if rv is not None and abs(rv - v) > schema["bound_tolerance"] * max(abs(v), 1e-12) and not b["notes"]:
                 report("warning", "bounds.csv", i, f"bound {v:g} differs from {b['id']} ({rv:g}); explain in notes")
-            if r["status"] == "excluded":
+            if r["status"] == "excluded" and b["version"] == version:  # earlier versions may cite rows excluded since
                 report("warning", "bounds.csv", i, f"{b['id']} is excluded but defines a bound")
         elif not b["notes"]:
             E("bound without a defining row needs a note")

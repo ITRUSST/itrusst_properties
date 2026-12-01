@@ -17,6 +17,8 @@
     "preparation",
     "condition",
     "status",
+    "site",
+    "reason",
     "ref",
     "via",
     "sources",
@@ -153,5 +155,27 @@
       "max": 100
     }
   },
-  "attenuation_tolerance": 0.03
+  "attenuation_tolerance": 0.03,
+  "reason": [
+    "compilation",
+    "duplicate",
+    "not a measurement",
+    "species or site not stated",
+    "untraceable",
+    "dehydrated",
+    "developing tissue",
+    "proxy not needed",
+    "method",
+    "superseded",
+    "marrow-rich site"
+  ],
+  "reason_$comment": "required for excluded rows; empty for included and proposed rows",
+  "site": [
+    "skull",
+    "other bone",
+    "brain",
+    "water",
+    "unspecified"
+  ],
+  "site_$comment": "tissue the sample came from; with species, this selects the rows that build the bounds (e.g. human + skull, then human + other bone, then non-human)"
 }
