@@ -9,6 +9,10 @@ Database versions follow `MAJOR.MINOR.PATCH`:
 
 Each release bumps `data/meta.json` and `version`/`date-released` in `CITATION.cff` (repository root), appends its bounds to `data/bounds.csv` (earlier versions stay in the file), adds an entry here and is tagged `vX.Y.Z` in git.
 
+## 0.2.1 — 2026-12-01
+
+Hotfix: skull perfusion reference corrected from 20 to 19 mL/min/kg. The stated basis, the mean of cortical bone (0) and cancellous bone (38.4 mL/min/kg; Kubo et al., 2001, adults aged 55 years or younger), gives 19.2; v0.2.0 kept the v0.1.0 value of 20. No other value, bound or row changed.
+
 ## 0.2.0 — 2026-12-01
 
 Inclusion rules made explicit and applied to all properties; corresponds to the revised Supplementary Table S1 and Table 1 of Kosciessa et al. (in preparation). The simulations of the article still use the 0.1.0 bounds until they are rerun.
