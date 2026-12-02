@@ -7,7 +7,16 @@ Database versions follow `MAJOR.MINOR.PATCH`:
 - **PATCH**: corrections to existing values, citations, tags or notes
 - **Pre-release label** (`X.Y.Z-alpha`, `-beta`): data still being checked; values and bounds may change before `X.Y.Z`
 
-Each release bumps `data/meta.json` and `version`/`date-released` in `CITATION.cff` (repository root), appends its bounds to `data/bounds.csv` (earlier versions stay in the file), adds an entry here and is tagged `vX.Y.Z` in git.
+Each release bumps `data/meta.json` and `version`/`date-released` in `CITATION.cff` (repository root), replaces `data/bounds.csv` with its own bounds (earlier versions are in the git tags and selectable on the site), adds an entry here and is tagged `vX.Y.Z` in git.
+
+## 0.2.2 — 2026-12-02
+
+- Brain absorption bounds now given as a fraction of brain attenuation, as in Table 1 of the paper: LOW 0.29, reference 0.77, HIGH 1.00. The fraction is applied to whichever brain attenuation is simulated, so absorption never exceeds attenuation. Earlier versions (0.1.0–0.2.1) list the same bounds in dB/cm at 0.5 MHz (0.045, 0.231, 0.492); those values are the fractions applied to particular attenuation levels and give absorption above attenuation when combined one at a time with other attenuation values (for example HIGH 0.492 with the reference attenuation 0.30). Use 0.2.2 or later for brain absorption. The fraction bounds cite no defining row (`id` empty), since no measurement is a fraction; their notes name the rows they are derived from.
+- `bounds.csv` now holds only the current version; earlier versions are in the git tags (for example `git show v0.2.1:literature_web/data/bounds.csv`) and on the site's version switcher.
+- New column `unit` in `bounds.csv`: the property unit, or `fraction` (a fraction of the attenuation of the same tissue at the same frequency).
+- Property `absorption_coefficient` renamed `absorption` in `bounds.csv`, since its value is a coefficient (dB/cm, skull) or a fraction (brain); `measurements.csv` keeps `absorption_coefficient` for the measured coefficients.
+- Skull absorption stays in dB/cm: its HIGH (4.02) equals the skull attenuation LOW, so every combination is feasible.
+- Site: fraction bounds are shown as percentages of attenuation and not drawn on the dB/cm axis; downloaded bounds include the unit.
 
 ## 0.2.1 — 2026-12-01
 

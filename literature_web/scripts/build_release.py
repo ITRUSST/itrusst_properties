@@ -36,6 +36,7 @@ if not bounds:
     sys.exit(f"no bounds for version {version} in data/bounds.csv")
 
 order = {k: i for i, k in enumerate(schema["property"])}
+order["absorption"] = order["absorption_coefficient"]  # bounds.csv name from v0.2.2
 tissues = {t: i for i, t in enumerate(schema["tissue"])}
 settings = {}  # (tissue, property) -> {low, reference, high} or {uniform}
 for b in bounds:
@@ -47,7 +48,7 @@ for (t, p), s in sorted(settings.items(), key=lambda kv: (tissues[kv[0][0]], ord
     u = s.get("uniform")
     get = lambda k: (u or s.get(k) or {}).get("value", "")
     rows.append({
-        "tissue": t, "property": p, "unit": schema["property"][p]["unit"],
+        "tissue": t, "property": p, "unit": next((x["unit"] for x in s.values() if x.get("unit")), schema["property"].get(p, {}).get("unit", "")),
         "low": get("low"), "reference": get("reference"), "high": get("high"),
         "low_id": (u or s.get("low") or {}).get("id", ""), "high_id": (u or s.get("high") or {}).get("id", ""),
         "notes": "; ".join(dict.fromkeys(x["notes"] for k, x in s.items() if x["notes"] and k != "reference")),
@@ -63,7 +64,8 @@ num = lambda v: None if v == "" else int(float(v)) if float(v).is_integer() else
 settings_json = json.dumps({
     "version": version, "date": meta["date"],
     "note": "Values per tissue and property as in Table 1 of the manuscript; water uses one uniform value (low = reference = high). "
-            "Attenuation and absorption are in dB/cm at 0.5 MHz; convert with each property's power law for other frequencies.",
+            "Attenuation and skull absorption are in dB/cm at 0.5 MHz; convert with each property's power law for other frequencies. "
+            "Brain absorption is a fraction of brain attenuation (unit \"fraction\"): multiply it by the brain attenuation simulated.",
     "tissues": {t: {r["property"]: {"unit": r["unit"], "low": num(r["low"]), "reference": num(r["reference"]), "high": num(r["high"])}
                     for r in rows if r["tissue"] == t} for t in dict.fromkeys(r["tissue"] for r in rows)},
 }, indent=2, ensure_ascii=False) + "\n"
@@ -76,7 +78,7 @@ notes = (m.group(1).strip() if m else "See CHANGELOG.md.") + f"""
 ### Files
 
 - `{name}_settings.csv` / `.json`: LOW, reference and HIGH value per tissue and property for this version (the simulation settings of Table 1). Water: one uniform value.
-- `{name}.zip`: the full database at this version: `measurements.csv` (one row per literature value), `references.csv`, `bounds.csv` (all versions), `schema.json`, `meta.json`, the settings tables, CHANGELOG and licences.
+- `{name}.zip`: the full database at this version: `measurements.csv` (one row per literature value), `references.csv`, `bounds.csv` (this version), `schema.json`, `meta.json`, the settings tables, CHANGELOG and licences.
 
 Attenuation is given in dB/cm at 0.5 MHz. Data: CC BY 4.0; code: MIT. Please cite the compilation and the original sources (see `data/LICENSE.md`).
 """

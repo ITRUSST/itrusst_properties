@@ -113,7 +113,7 @@
       const rg = FREQ_PROPS.includes(r.property) && testRange(r.test_freq_mhz);
       r.xp = !!rg && (FREQ < rg[0] - 1e-9 || FREQ > rg[1] + 1e-9); // selected frequency outside the measured range
     });
-    BOUNDS.forEach((b) => (b.value = conv(FREQ_PROPS.includes(b.property) && FREQ !== 0.5 ? String(+b._c * fscale(SIM_Y[b.tissue] ?? 1)) : b._c, b.property, b._c)));
+    BOUNDS.forEach((b) => { if (b.unit === "fraction") return; b.value = conv(FREQ_PROPS.includes(b.property) && FREQ !== 0.5 ? String(+b._c * fscale(SIM_Y[b.tissue] ?? 1)) : b._c, b.property, b._c); }); // a fraction of attenuation has no unit to convert
   }
   const xpTitle = (r) => `measured only at ${r.test_freq_mhz} MHz; scaled to ${FREQ} MHz with power-law exponent b = ${r.exponent_b || "of its components"}`;
   // unit picker of one property (overview table); attenuation and absorption also pick the frequency
@@ -125,13 +125,14 @@
   const vkey = (v) => { const [core, pre] = v.split("-"); return core.split(".").map(Number).reduce((a, x) => a * 1000 + x, 0) * 2 + (pre ? 0 : 1); }; // a pre-release (X.Y.Z-label) sorts before its release
   const boundVersions = () => [...new Set(BOUNDS.map((b) => b.version))].sort((a, b) => vkey(b) - vkey(a));
   let BMAP = {}; // `${tissue}|${property}` -> {low:{...}, high:{...}, uniform:{...}}
+  let FMAP = {}; // same, for bounds given as a fraction of attenuation (unit "fraction"; brain absorption from v0.2.2): not drawn on a value axis
   function applyBounds() {
     const cur = boundVersions();
     if (!cur.includes(BV)) BV = cur[0] || "";
-    BMAP = {};
-    BOUNDS.filter((b) => b.version === BV).forEach((b) => { (BMAP[`${b.tissue}|${b.property}`] = BMAP[`${b.tissue}|${b.property}`] || {})[b.bound] = b; });
+    BMAP = {}; FMAP = {};
+    BOUNDS.filter((b) => b.version === BV).forEach((b) => { const M = b.unit === "fraction" ? FMAP : BMAP; (M[`${b.tissue}|${b.property}`] = M[`${b.tissue}|${b.property}`] || {})[b.bound] = b; });
     const byId = {};
-    Object.values(BMAP).forEach((o) => Object.values(o).forEach((b) => { if (b.id) byId[b.id] = (byId[b.id] ? byId[b.id] + "+" : "") + b.bound; }));
+    [...Object.values(BMAP), ...Object.values(FMAP)].forEach((o) => Object.values(o).forEach((b) => { if (b.id) byId[b.id] = (byId[b.id] ? byId[b.id] + "+" : "") + b.bound; }));
     DATA.forEach((r) => { r.bound = byId[r.id] || "none"; });
   }
   const BLABEL = { low: "LOW", high: "HIGH", reference: "BENCHMARK", uniform: "ref." };
@@ -402,10 +403,11 @@
       const bstr = bd ? (bd.uniform ? fmt(bd.uniform.value) : `${bd.low ? fmt(bd.low.value) : "?"}–${bd.high ? fmt(bd.high.value) : "?"}`) : "";
       // brain absorption as a fraction of the attenuation bound at the same level (as in Table 1), from canonical values
       const ad = t === "brain" && p === "absorption_coefficient" ? BMAP["brain|attenuation"] : null;
-      const frac = (k) => (ad && bd?.[k] && ad[k] ? Math.round((100 * +bd[k]._c) / +ad[k]._c) : null);
-      const fTitle = "absorption bound ÷ attenuation bound at the same level";
+      const fb = FMAP[`${t}|${p}`];
+      const frac = (k) => (fb ? (fb[k] ? Math.round(100 * +fb[k]._c) : null) : ad && bd?.[k] && ad[k] ? Math.round((100 * +bd[k]._c) / +ad[k]._c) : null);
+      const fTitle = fb ? "bound given as a fraction of the brain attenuation used in the simulation" : "absorption bound ÷ attenuation bound at the same level";
       const fLH = frac("low") != null && frac("high") != null ? `<span class="sub bsub" title="${fTitle}">${frac("low")}–${frac("high")} % of attenuation</span>` : "";
-      const bref = bd && bd.reference && CMP.bench ? `benchmark ${fmt(bd.reference.value)}${frac("reference") != null ? ` (${frac("reference")} %)` : ""}` : "";
+      const bref = !CMP.bench ? "" : fb?.reference ? `benchmark ${frac("reference")} % of attenuation` : bd && bd.reference ? `benchmark ${fmt(bd.reference.value)}${frac("reference") != null ? ` (${frac("reference")} %)` : ""}` : "";
       const btxt = (bstr && bstr !== r ? `<span class="sub bsub">${bd.uniform ? "ref. " : "bounds "}${bstr}</span>` : "") + fLH +
         (bref ? `<span class="sub bsub bref"${frac("reference") != null ? ` title="${fTitle}"` : ""}>${bref}</span>` : "");
       if (!v) return `<td class="none">—${btxt}</td>`;
@@ -845,7 +847,7 @@
         tissue: S.tissue, properties: [...S.props], unticked: off, references_excluded: [...S.refsOff],
         match_indirect_references: S.deep, search: S.q,
       },
-      bounds: BOUNDS.filter((b) => b.version === BV).map(({ tissue, property, bound, _c, id, notes }) => ({ tissue, property, bound, value: +_c, id, notes })),
+      bounds: BOUNDS.filter((b) => b.version === BV).map(({ tissue, property, _name, bound, _c, unit, id, notes }) => ({ tissue, property: _name || property, bound, value: +_c, unit: unit || PROPS[property]?.unit || "", id, notes })),
       columns: Object.fromEntries(cols.map((c) => [c, COL_INFO[c] || ""])),
       notes: "Values in the canonical unit of each property (column unit), whatever unit the site displayed; attenuation and absorption: dB/cm at 0.5 MHz, value = db_cm_1mhz * 0.5^exponent_b. Ranges, medians and n on the site use non-excluded values.",
       licence: "Data CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cite the original sources and this compilation.",
@@ -899,7 +901,7 @@
     // versions before `condition`: derive it from the old preparation tags
     DATA.forEach((r) => { if (!("condition" in r)) { r.condition = r.preparation === "fixed" ? "fixed" : r.preparation === "ex vivo" ? "unspecified" : "n/a"; if (r.preparation === "fixed") r.preparation = "ex vivo"; } }); COLS = Object.keys(DATA[0]).filter((k) => k !== "_line");
     DATA.forEach((r) => (r._c = Object.fromEntries(UNIT_FIELDS.map((k) => [k, r[k]]))));
-    BOUNDS.forEach((b) => (b._c = b.value));
+    BOUNDS.forEach((b) => { b._c = b.value; b._name = b.property; if (b.property === "absorption") b.property = "absorption_coefficient"; }); // from v0.2.2 bounds.csv names absorption "absorption" (unit: dB/cm or fraction)
     REFS = Object.fromEntries(parseCSV(r).map((x) => [x.key, x]));
     document.querySelectorAll("[data-version]").forEach((el) => (el.textContent = `v${META.version}`));
     document.querySelectorAll("[data-version-date]").forEach((el) => (el.textContent = META.date));

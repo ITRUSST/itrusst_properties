@@ -199,8 +199,9 @@ if ref_name.startswith("refs/tags/v") and ref_name[len("refs/tags/v"):] != versi
 
 # ---------- bounds.csv (LOW/HIGH per version) ----------
 bhead, brows = read("bounds.csv")
-if bhead != ["version", "tissue", "property", "bound", "value", "id", "notes"]:
-    report("error", "bounds.csv", 1, "header must be version,tissue,property,bound,value,id,notes")
+BOUND_PROP = {"absorption": "absorption_coefficient"}  # bounds.csv property name -> measurements.csv property
+if bhead != ["version", "tissue", "property", "bound", "value", "unit", "id", "notes"]:
+    report("error", "bounds.csv", 1, "header must be version,tissue,property,bound,value,unit,id,notes")
 else:
     seen, versions = set(), set()
     for i, vals in enumerate(brows, start=2):
@@ -208,6 +209,7 @@ else:
             report("error", "bounds.csv", i, f"expected {len(bhead)} fields, got {len(vals)}")
             continue
         b = dict(zip(bhead, vals))
+        b["property"] = BOUND_PROP.get(b["property"], b["property"])  # bounds.csv names absorption "absorption" (dB/cm or fraction)
         E = lambda m: report("error", "bounds.csv", i, m)
         if not semver(b["version"]):
             E(f"version '{b['version']}' must be MAJOR.MINOR.PATCH[-label]"); continue
@@ -229,7 +231,14 @@ else:
         v = num(b["value"])
         if v is None:
             E(f"value '{b['value']}' is not numeric"); continue
-        if b["id"]:
+        frac = b["unit"] == "fraction"  # absorption as a fraction of the attenuation of the same tissue
+        if b["property"] in props and not frac and b["unit"] != schema["property"][b["property"]]["unit"]:
+            E(f"unit '{b['unit']}' must be '{schema['property'][b['property']]['unit']}' or 'fraction'")
+        if frac and (b["property"] != "absorption_coefficient" or not 0 <= v <= 1):
+            E("unit 'fraction' is for absorption only, with 0 <= value <= 1")
+        if frac and not b["notes"]:
+            E("a fraction bound needs a note on how it was derived")
+        if b["id"] and not frac:
             r = rows_by_id.get(b["id"])
             if not r:
                 E(f"id '{b['id']}' not in measurements.csv"); continue
@@ -247,15 +256,20 @@ else:
     cur = {}
     for vals in brows:
         if len(vals) == len(bhead):
-            b = dict(zip(bhead, vals))
-            if b["version"] == version and b["bound"] in ("low", "high") and num(b["value"]) is not None:
+            b = dict(zip(bhead, vals)); b["property"] = BOUND_PROP.get(b["property"], b["property"])
+            if b["version"] == version and b["bound"] in ("low", "high") and num(b["value"]) is not None and b["unit"] != "fraction":
                 cur[(b["tissue"], b["property"], b["bound"])] = (num(b["value"]), b["notes"], brows.index(vals) + 2)
     # the reference benchmark sits between LOW and HIGH
     for vals in brows:
         if len(vals) == len(bhead):
-            b = dict(zip(bhead, vals))
+            b = dict(zip(bhead, vals)); b["property"] = BOUND_PROP.get(b["property"], b["property"])
             v = num(b["value"])
             if b["version"] != version or b["bound"] != "reference" or v is None:
+                continue
+            if b["unit"] == "fraction":  # compare with the fraction bounds of the same version
+                fr = {x["bound"]: num(x["value"]) for x in (dict(zip(bhead, w)) for w in brows if len(w) == len(bhead)) if x["version"] == version and x["tissue"] == b["tissue"] and BOUND_PROP.get(x["property"], x["property"]) == b["property"] and x["unit"] == "fraction"}
+                if not (fr.get("low") is not None and fr.get("high") is not None and fr["low"] <= v <= fr["high"]):
+                    report("error", "bounds.csv", brows.index(vals) + 2, f"fraction reference {v:g} for {b['tissue']}/{b['property']} needs fraction LOW <= reference <= HIGH")
                 continue
             lo, hi = cur.get((b["tissue"], b["property"], "low")), cur.get((b["tissue"], b["property"], "high"))
             if not (lo and hi) or not (lo[0] <= v <= hi[0]):

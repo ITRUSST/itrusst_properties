@@ -177,5 +177,6 @@
     "water",
     "unspecified"
   ],
-  "site_$comment": "tissue the sample came from; with species, this selects the rows that build the bounds (e.g. human + skull, then human + other bone, then non-human)"
+  "site_$comment": "tissue the sample came from; with species, this selects the rows that build the bounds (e.g. human + skull, then human + other bone, then non-human)",
+  "bound_unit_$comment": "bounds.csv unit: the property unit from \"property\", or \"fraction\" (absorption_coefficient only): a fraction of the attenuation of the same tissue at the same frequency, applied to whichever attenuation value is simulated (from v0.2.2)"
 }
