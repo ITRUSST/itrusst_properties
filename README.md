@@ -13,6 +13,7 @@ Acoustic and thermal properties of skull, brain and water for transcranial ultra
 |---|---|
 | [`literature_web/`](literature_web/) | the database (`data/`), the site and its build scripts; see [literature_web/README.md](literature_web/README.md) |
 | [`PRESTUS_itrusst/`](https://github.com/jkosciessa/PRESTUS_itrusst) | submodule: benchmark simulations with [PRESTUS](https://github.com/Donders-Institute/PRESTUS) on digital phantoms; see its README |
+| [`BabelBrain_itrusst/`](https://github.com/ProteusMRIgHIFU/BabelBrain_itrusst) | submodule: benchmark simulations with [BabelBrain](https://github.com/ProteusMRIgHIFU/BabelBrain) on digital phantoms; see its README |
 
 Clone with the simulations:
 
@@ -20,7 +21,7 @@ Clone with the simulations:
 git clone --recurse-submodules https://github.com/ITRUSST/itrusst_properties.git
 ```
 
-The database and site do not need the submodule.
+The database and site do not need the submodules.
 
 ## Contributing
 

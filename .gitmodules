@@ -1,3 +1,6 @@
 [submodule "PRESTUS_itrusst"]
 	path = PRESTUS_itrusst
 	url = https://github.com/jkosciessa/PRESTUS_itrusst.git
+[submodule "BabelBrain_itrusst"]
+	path = BabelBrain_itrusst
+	url = https://github.com/ProteusMRIgHIFU/BabelBrain_itrusst.git
