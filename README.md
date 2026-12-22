@@ -29,11 +29,11 @@ Corrections and new values are welcome through the issue templates or a pull req
 
 ## Citation
 
-> Kosciessa, J. Q., Webb, T., Martin, E., Treeby, B., Butts Pauly, K., Verhagen, L., & Pichardo, S. (in preparation). *Impact of acoustic property uncertainty on transcranial ultrasound simulation*.
+> Kosciessa, J. Q., Webb, T., Martin, E., Treeby, B., Butts Pauly, K., Verhagen, L., & Pichardo, S. (2026). *Impact of acoustic property uncertainty on transcranial ultrasound simulation*. bioRxiv. https://doi.org/10.64898/2026.10.30.763065
 
 and the data set, with the version you used (the DOI resolves to the latest version; each version has its own DOI on Zenodo):
 
-> Kosciessa, J. Q., Webb, T., Martin, E., Treeby, B., Butts Pauly, K., Verhagen, L., & Pichardo, S. (2026). *TUS Tissue Properties* (Version X.Y.Z) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.23811004
+> Kosciessa, J. Q., Webb, T., Martin, E., Treeby, B., Yengul, S., Butts Pauly, K., Verhagen, L., & Pichardo, S. (2026). *ITRUSST Tissue Properties Database* (Version X.Y.Z) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.23811004
 
 When reusing values, also cite the original publications listed in `literature_web/data/references.csv`.
 

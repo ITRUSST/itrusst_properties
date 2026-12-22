@@ -1,0 +1,64 @@
+{
+  "title": "ITRUSST Tissue Properties Database",
+  "upload_type": "dataset",
+  "description": "Literature values for acoustic and thermal properties of skull, brain and water used in transcranial ultrasound (TUS) simulation, compiled by the ITRUSST Acoustic Properties Working Group, with LOW/reference/HIGH bounds from Table 1 of the article.",
+  "creators": [
+    {
+      "name": "Kosciessa, Julian Q.",
+      "affiliation": "Radboud Universiteit Donders Institute for Brain Cognition and Behaviour",
+      "orcid": "0000-0002-4553-2794"
+    },
+    {
+      "name": "Webb, Taylor",
+      "affiliation": "University of Utah",
+      "orcid": "0000-0002-4313-7600"
+    },
+    {
+      "name": "Martin, Eleanor",
+      "affiliation": "University College London",
+      "orcid": "0000-0001-8760-1180"
+    },
+    {
+      "name": "Treeby, Bradley",
+      "affiliation": "University College London",
+      "orcid": "0000-0001-7782-011X"
+    },
+    {
+      "name": "Yengul, Sanjay",
+      "affiliation": "U.S. Food and Drug Administration, Silver Spring, MD, USA",
+      "orcid": "0009-0005-6807-6516"
+    },
+    {
+      "name": "Butts Pauly, Kim",
+      "affiliation": "Stanford University",
+      "orcid": "0000-0002-6281-2771"
+    },
+    {
+      "name": "Verhagen, Lennart",
+      "affiliation": "Radboud University",
+      "orcid": "0000-0003-3207-7929"
+    },
+    {
+      "name": "Pichardo, Samuel",
+      "affiliation": "University of Calgary",
+      "orcid": "0000-0002-7919-8587"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "keywords": [
+    "transcranial ultrasound",
+    "acoustic properties",
+    "thermal properties",
+    "skull",
+    "brain",
+    "simulation"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "10.64898/2026.10.30.763065",
+      "relation": "isSupplementTo",
+      "scheme": "doi",
+      "resource_type": "publication-preprint"
+    }
+  ]
+}
