@@ -25,4 +25,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*_settings.csv dist/*_settings.json \
-            --title "TUS Tissue Properties $GITHUB_REF_NAME" --notes-file dist/release_notes.md --verify-tag
+            --title "ITRUSST Tissue Properties Database $GITHUB_REF_NAME" --notes-file dist/release_notes.md --verify-tag

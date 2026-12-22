@@ -1,4 +1,4 @@
-/* TUS Tissue Properties — static client. No build step, no dependencies. */
+/* ITRUSST Tissue Properties Database — static client. No build step, no dependencies. */
 (() => {
   "use strict";
 
@@ -841,7 +841,7 @@
     const name = `tus-properties_v${v}_${scope}`;
     const off = Object.fromEntries(FACETS.filter((f) => S.off[f].size).map((f) => [f, [...S.off[f]]]));
     const meta = {
-      title: META.title || "TUS Tissue Properties", database_version: v, database_date: META.date || "", bounds_version: BV,
+      title: META.title || "ITRUSST Tissue Properties Database", database_version: v, database_date: META.date || "", bounds_version: BV,
       exported: new Date().toISOString(), source: location.href, rows: rows.length, of_total: DATA.length,
       selection: all ? "all values" : {
         tissue: S.tissue, properties: [...S.props], unticked: off, references_excluded: [...S.refsOff],

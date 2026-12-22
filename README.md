@@ -1,4 +1,4 @@
-# ITRUSST tissue properties
+# ITRUSST Tissue Properties Database
 
 [![DOI](https://zenodo.org/badge/1421867431.svg)](https://doi.org/10.5281/zenodo.23811004)
 
