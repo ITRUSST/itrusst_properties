@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use these data, please cite this data set, the article below, and the original publications listed in literature_web/data/references.csv."
 type: dataset
 title: "ITRUSST Tissue Properties Database"
-abstract: "Literature values for acoustic and thermal properties of skull, brain and water used in transcranial ultrasound (TUS) simulation, compiled by the ITRUSST Acoustic Properties Working Group, with LOW/reference/HIGH bounds from Table 1 of the article."
+abstract: "Literature values for acoustic and thermal properties of skull, brain and water used in transcranial ultrasound (TUS) simulation, compiled by the ITRUSST Acoustic Properties Working Group, with LOW/reference/HIGH bounds from Table 1 of the article and the bounds combined in the Temp-H/Temp-L and Trans-H/Trans-L setups."
 version: 0.2.3
 date-released: 2026-12-22
 license: CC-BY-4.0
@@ -19,7 +19,7 @@ keywords:
 authors:
   - family-names: Kosciessa
     given-names: Julian Q.
-    affiliation: "Radboud Universiteit Donders Institute for Brain Cognition and Behaviour"
+    affiliation: "Donders Institute for Brain, Cognition and Behaviour, Radboud University"
     orcid: "https://orcid.org/0000-0002-4553-2794"
   - family-names: Webb
     given-names: Taylor
@@ -43,7 +43,7 @@ authors:
     orcid: "https://orcid.org/0000-0002-6281-2771"
   - family-names: Verhagen
     given-names: Lennart
-    affiliation: "Radboud University"
+    affiliation: "Donders Institute for Brain, Cognition and Behaviour, Radboud University"
     orcid: "https://orcid.org/0000-0003-3207-7929"
   - family-names: Pichardo
     given-names: Samuel

@@ -1,11 +1,11 @@
 {
   "title": "ITRUSST Tissue Properties Database",
   "upload_type": "dataset",
-  "description": "Literature values for acoustic and thermal properties of skull, brain and water used in transcranial ultrasound (TUS) simulation, compiled by the ITRUSST Acoustic Properties Working Group, with LOW/reference/HIGH bounds from Table 1 of the article.",
+  "description": "Literature values for acoustic and thermal properties of skull, brain and water used in transcranial ultrasound (TUS) simulation, compiled by the ITRUSST Acoustic Properties Working Group, with LOW/reference/HIGH bounds from Table 1 of the article and the bounds combined in the Temp-H/Temp-L and Trans-H/Trans-L setups.",
   "creators": [
     {
       "name": "Kosciessa, Julian Q.",
-      "affiliation": "Radboud Universiteit Donders Institute for Brain Cognition and Behaviour",
+      "affiliation": "Donders Institute for Brain, Cognition and Behaviour, Radboud University",
       "orcid": "0000-0002-4553-2794"
     },
     {
@@ -35,7 +35,7 @@
     },
     {
       "name": "Verhagen, Lennart",
-      "affiliation": "Radboud University",
+      "affiliation": "Donders Institute for Brain, Cognition and Behaviour, Radboud University",
       "orcid": "0000-0003-3207-7929"
     },
     {
@@ -59,6 +59,12 @@
       "relation": "isSupplementTo",
       "scheme": "doi",
       "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "https://github.com/ITRUSST/itrusst_properties",
+      "relation": "isSupplementedBy",
+      "scheme": "url",
+      "resource_type": "software"
     }
   ]
 }
