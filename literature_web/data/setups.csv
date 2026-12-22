@@ -1,0 +1,15 @@
+version,tissue,property,temp_h,temp_l,trans_h,trans_l
+0.2.3,skull,sound_speed,high,low,low,high
+0.2.3,skull,density,low,high,low,high
+0.2.3,skull,attenuation,low,high,low,high
+0.2.3,skull,absorption,high,low,n/a,n/a
+0.2.3,skull,thermal_conductivity,low,high,n/a,n/a
+0.2.3,skull,specific_heat,low,high,n/a,n/a
+0.2.3,skull,perfusion,low,high,n/a,n/a
+0.2.3,brain,sound_speed,high,low,low,high
+0.2.3,brain,density,low,high,high,low
+0.2.3,brain,attenuation,high,low,low,high
+0.2.3,brain,absorption,high,low,n/a,n/a
+0.2.3,brain,thermal_conductivity,low,high,n/a,n/a
+0.2.3,brain,specific_heat,low,high,n/a,n/a
+0.2.3,brain,perfusion,low,high,n/a,n/a

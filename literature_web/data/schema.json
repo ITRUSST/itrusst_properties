@@ -178,5 +178,13 @@
     "unspecified"
   ],
   "site_$comment": "tissue the sample came from; with species, this selects the rows that build the bounds (e.g. human + skull, then human + other bone, then non-human)",
+  "bound_ref_$comment": "bounds.csv ref: references.csv key(s), ';'-separated, of the source(s) of the value; includes the ref of the defining row (id); empty only for a physical limit (named in notes)",
+  "setups": [
+    "temp_h",
+    "temp_l",
+    "trans_h",
+    "trans_l"
+  ],
+  "setups_$comment": "setups.csv columns: per tissue and property, the bounds.csv bound (low, high or reference) each combined setup uses, named as in the paper. temp_h / temp_l (Temp-H / Temp-L): bounds that maximise / minimise brain heating; trans_h / trans_l (Trans-H / Trans-L): bounds that maximise / minimise transcranial transmission (peak brain I_SPPA at a fixed free-field I_SPPA), acoustic properties only (thermal properties and absorption n/a: not specified). Water uses its uniform value in every setup.",
   "bound_unit_$comment": "bounds.csv unit: the property unit from \"property\", or \"fraction\" (absorption_coefficient only): a fraction of the attenuation of the same tissue at the same frequency, applied to whichever attenuation value is simulated (from v0.2.2)"
 }

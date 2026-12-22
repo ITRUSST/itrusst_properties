@@ -42,7 +42,7 @@ settings = {}  # (tissue, property) -> {low, reference, high} or {uniform}
 for b in bounds:
     settings.setdefault((b["tissue"], b["property"]), {})[b["bound"]] = b
 
-cols = ["tissue", "property", "unit", "low", "reference", "high", "low_id", "high_id", "notes"]
+cols = ["tissue", "property", "unit", "low", "reference", "high", "low_id", "high_id", "low_ref", "reference_ref", "high_ref", "notes"]
 rows = []
 for (t, p), s in sorted(settings.items(), key=lambda kv: (tissues[kv[0][0]], order[kv[0][1]])):
     u = s.get("uniform")
@@ -51,6 +51,7 @@ for (t, p), s in sorted(settings.items(), key=lambda kv: (tissues[kv[0][0]], ord
         "tissue": t, "property": p, "unit": next((x["unit"] for x in s.values() if x.get("unit")), schema["property"].get(p, {}).get("unit", "")),
         "low": get("low"), "reference": get("reference"), "high": get("high"),
         "low_id": (u or s.get("low") or {}).get("id", ""), "high_id": (u or s.get("high") or {}).get("id", ""),
+        **{f"{k}_ref": (u or s.get(k) or {}).get("ref", "") for k in ("low", "reference", "high")},
         "notes": "; ".join(dict.fromkeys(x["notes"] for k, x in s.items() if x["notes"] and k != "reference")),
     })
 
@@ -78,7 +79,7 @@ notes = (m.group(1).strip() if m else "See CHANGELOG.md.") + f"""
 ### Files
 
 - `{name}_settings.csv` / `.json`: LOW, reference and HIGH value per tissue and property for this version (the simulation settings of Table 1). Water: one uniform value.
-- `{name}.zip`: the full database at this version: `measurements.csv` (one row per literature value), `references.csv`, `bounds.csv` (this version), `schema.json`, `meta.json`, the settings tables, CHANGELOG and licences.
+- `{name}.zip`: the full database at this version: `measurements.csv` (one row per literature value), `references.csv`, `bounds.csv` (this version), `setups.csv` (the combined Temp-H/L and Trans-H/L setups), `schema.json`, `meta.json`, the settings tables, CHANGELOG and licences.
 
 Attenuation is given in dB/cm at 0.5 MHz. Data: CC BY 4.0; code: MIT. Please cite the compilation and the original sources (see `data/LICENSE.md`).
 """
@@ -89,7 +90,7 @@ OUT.mkdir(parents=True, exist_ok=True)
 (OUT / f"{name}_settings.json").write_text(settings_json, encoding="utf-8")
 (OUT / "release_notes.md").write_text(notes, encoding="utf-8")
 with zipfile.ZipFile(OUT / f"{name}.zip", "w", zipfile.ZIP_DEFLATED) as z:
-    for f in ("measurements.csv", "references.csv", "bounds.csv", "schema.json", "meta.json", "LICENSE.md"):
+    for f in ("measurements.csv", "references.csv", "bounds.csv", "setups.csv", "schema.json", "meta.json", "LICENSE.md"):
         z.write(DATA / f, f"{name}/data/{f}")
     for f in ("CHANGELOG.md", "LICENSE", "README.md"):
         z.write(ROOT / f, f"{name}/{f}")

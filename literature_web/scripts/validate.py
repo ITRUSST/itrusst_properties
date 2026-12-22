@@ -200,8 +200,8 @@ if ref_name.startswith("refs/tags/v") and ref_name[len("refs/tags/v"):] != versi
 # ---------- bounds.csv (LOW/HIGH per version) ----------
 bhead, brows = read("bounds.csv")
 BOUND_PROP = {"absorption": "absorption_coefficient"}  # bounds.csv property name -> measurements.csv property
-if bhead != ["version", "tissue", "property", "bound", "value", "unit", "id", "notes"]:
-    report("error", "bounds.csv", 1, "header must be version,tissue,property,bound,value,unit,id,notes")
+if bhead != ["version", "tissue", "property", "bound", "value", "unit", "id", "ref", "notes"]:
+    report("error", "bounds.csv", 1, "header must be version,tissue,property,bound,value,unit,id,ref,notes")
 else:
     seen, versions = set(), set()
     for i, vals in enumerate(brows, start=2):
@@ -238,6 +238,16 @@ else:
             E("unit 'fraction' is for absorption only, with 0 <= value <= 1")
         if frac and not b["notes"]:
             E("a fraction bound needs a note on how it was derived")
+        # ref: references.csv keys (';'-separated) of the source(s) of the value; empty only for a physical limit
+        bkeys = [k for k in b["ref"].split(";") if k]
+        for k in bkeys:
+            if k not in refs:
+                E(f"ref '{k}' missing from references.csv")
+        used.update(bkeys)
+        if not bkeys and "physical limit" not in b["notes"]:
+            E("bound without ref needs a note naming the physical limit")
+        if b["id"] and rows_by_id.get(b["id"]) and rows_by_id[b["id"]]["ref"] not in bkeys:
+            E(f"ref must include {rows_by_id[b['id']]['ref']}, the ref of {b['id']}")
         if b["id"] and not frac:
             r = rows_by_id.get(b["id"])
             if not r:
@@ -287,6 +297,45 @@ else:
     if semver(version) and version not in versions:
         report("error", "bounds.csv", 1, f"no bounds for current data version {version} (copy the previous block and update)")
 
+# ---------- setups.csv (bound per tissue x property for each combined setup) ----------
+SETUPS = ["temp_h", "temp_l", "trans_h", "trans_l"]  # Temp-H, Temp-L, Trans-H, Trans-L in the paper
+ACOUSTIC = {"sound_speed", "density", "attenuation"}  # trans_* setups vary only these; other properties are n/a there
+shead, srows = read("setups.csv")
+if shead != ["version", "tissue", "property", *SETUPS]:
+    report("error", "setups.csv", 1, "header must be version,tissue,property," + ",".join(SETUPS))
+else:
+    bset = {(x["version"], x["tissue"], x["property"], x["bound"]) for x in (dict(zip(bhead, w)) for w in brows if len(w) == len(bhead))}
+    btp = {(v, t, p) for v, t, p, _ in bset if t != "water"}
+    seen = set()
+    for i, vals in enumerate(srows, start=2):
+        E = lambda m: report("error", "setups.csv", i, m)
+        if len(vals) != len(shead):
+            E(f"expected {len(shead)} fields, got {len(vals)}"); continue
+        s = dict(zip(shead, vals))
+        key = (s["version"], s["tissue"], s["property"])
+        if s["version"] != version:
+            E(f"version {s['version']} differs from data/meta.json ({version})")
+        if key in seen:
+            E(f"duplicate row {key}")
+        seen.add(key)
+        if key not in btp:
+            E(f"{s['tissue']}/{s['property']} has no bounds in bounds.csv v{s['version']}"); continue
+        for c in SETUPS:
+            if s[c] == "n/a":
+                if c.startswith("temp") or s["property"] in ACOUSTIC:
+                    E(f"{c} needs a bound for {s['tissue']}/{s['property']}")
+                continue
+            if s[c] == "" and c.startswith("trans") and s["property"] not in ACOUSTIC:
+                E(f"{c}: write n/a for a property this setup does not specify"); continue
+            if s[c] not in ("low", "high", "reference"):
+                E(f"{c} '{s[c]}' must be low, high or reference")
+            elif (*key, s[c]) not in bset:
+                E(f"{c}: no {s[c]} bound for {s['tissue']}/{s['property']} in bounds.csv v{s['version']}")
+    missing = btp - seen if version in {v for v, _, _ in btp} else set()
+    for v, t, p in sorted(missing):
+        if v == version:
+            report("error", "setups.csv", 1, f"no row for {t}/{p} (v{v})")
+
 # possible double counting: same value, tissue, division and species, one row's primary source cited by the other
 keys = lambda r: {k for k in [r["ref"], r["via"], *r["sources"].split(";")] if k}
 live = [(i, dict(zip(mhead, v))) for i, v in enumerate(mrows, start=2) if len(v) == len(mhead)]
@@ -300,7 +349,7 @@ for n, (i, a) in enumerate(live):
 
 for k, line in refs.items():
     if k not in used:
-        report("warning", "references.csv", line, f"'{k}' is not used by any measurement")
+        report("warning", "references.csv", line, f"'{k}' is not used by any measurement or bound")
 
 summary = f"v{version}: {len(mrows)} measurements, {len(refs)} references — {len(errors)} error(s), {len(warnings)} warning(s)"
 print(summary)

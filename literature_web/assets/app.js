@@ -847,7 +847,7 @@
         tissue: S.tissue, properties: [...S.props], unticked: off, references_excluded: [...S.refsOff],
         match_indirect_references: S.deep, search: S.q,
       },
-      bounds: BOUNDS.filter((b) => b.version === BV).map(({ tissue, property, _name, bound, _c, unit, id, notes }) => ({ tissue, property: _name || property, bound, value: +_c, unit: unit || PROPS[property]?.unit || "", id, notes })),
+      bounds: BOUNDS.filter((b) => b.version === BV).map(({ tissue, property, _name, bound, _c, unit, id, ref, notes }) => ({ tissue, property: _name || property, bound, value: +_c, unit: unit || PROPS[property]?.unit || "", id, ref: ref || "", citation: (ref || "").split(";").filter(Boolean).map((k) => REFS[k]?.citation || k).join(" | "), notes })),
       columns: Object.fromEntries(cols.map((c) => [c, COL_INFO[c] || ""])),
       notes: "Values in the canonical unit of each property (column unit), whatever unit the site displayed; attenuation and absorption: dB/cm at 0.5 MHz, value = db_cm_1mhz * 0.5^exponent_b. Ranges, medians and n on the site use non-excluded values.",
       licence: "Data CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); cite the original sources and this compilation.",

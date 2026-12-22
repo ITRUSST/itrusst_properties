@@ -18,7 +18,7 @@ from pathlib import Path
 
 SITE = Path(sys.argv[1] if len(sys.argv) > 1 else "_site")
 SRC = "literature_web/data"
-FILES = ("measurements.csv", "references.csv", "bounds.csv", "meta.json", "schema.json")
+FILES = ("measurements.csv", "references.csv", "bounds.csv", "setups.csv", "meta.json", "schema.json")
 
 
 def git(*args):

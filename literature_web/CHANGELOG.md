@@ -1,13 +1,23 @@
 # Changelog
 
-Database versions follow `MAJOR.MINOR.PATCH`:
+Database versions follow `MAJOR.MINOR.PATCH` (rules from 0.2.3; earlier versions bumped MINOR for additions and PATCH for value corrections):
 
 - **MAJOR**: changes that break downstream readers (removing or renaming columns, vocabulary terms or units); applied only after the first stable release (1.0.0). Before 1.0.0, such changes bump MINOR and are flagged in the entry.
-- **MINOR**: backward-compatible schema additions (new columns, new vocabulary terms), new values or references, status changes, or new LOW/HIGH bounds
-- **PATCH**: corrections to existing values, citations, tags or notes
+- **MINOR**: changes to existing values, bounds or row status, and renamed or removed columns, rows, vocabulary terms or units
+- **PATCH**: additions that leave every existing value and name unchanged (new columns, files, rows, references or vocabulary terms), and corrections to citations, tags or notes
 - **Pre-release label** (`X.Y.Z-alpha`, `-beta`): data still being checked; values and bounds may change before `X.Y.Z`
 
-Each release bumps `data/meta.json` and `version`/`date-released` in `CITATION.cff` (repository root), replaces `data/bounds.csv` with its own bounds (earlier versions are in the git tags and selectable on the site), adds an entry here and is tagged `vX.Y.Z` in git.
+Each release bumps `data/meta.json` and `version`/`date-released` in `CITATION.cff` (repository root), replaces `data/bounds.csv` and `data/setups.csv` with its own bounds and setups (earlier versions are in the git tags and selectable on the site), adds an entry here and is tagged `vX.Y.Z` in git.
+
+## 0.2.3 — 2026-12-22
+
+No value or bound changed; values are identical to 0.2.2.
+
+- Notes in `bounds.csv` shortened; citations moved to `ref`.
+- New column `ref` in `bounds.csv`: the `references.csv` key(s) of the source(s) of each value (`;`-separated); for rows with an `id`, the ref of that row. The reference benchmarks now cite their origin: skull and brain sound speed, density and attenuation follow Aubry et al. (2022, Table I; skull: mean of cortical and trabecular bone); the thermal references cite the included studies they are computed from, and their notes list the rows. Empty only for brain absorption HIGH (physical limit).
+- New reference: Aubry et al. (2022).
+- New file `setups.csv`: the bound each tissue property takes in the combined setups Temp-H/Temp-L (columns `temp_h`, `temp_l`) and Trans-H/Trans-L (`trans_h`, `trans_l`) of the manuscript; `n/a` where a Trans setup does not specify a property, as used in the simulations (PRESTUS_itrusst `data/tissue_setups.csv`).
+- `validate.py` checks the `ref` keys and `setups.csv`; release bundles, version snapshots and the site's bounds export include them.
 
 ## 0.2.2 — 2026-12-02
 
